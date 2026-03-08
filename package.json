@@ -1,0 +1,52 @@
+{
+  "name": "hedgegate",
+  "version": "1.0.0",
+  "description": "SAP CAP TypeScript treasury risk management project with Pyth integration.",
+  "dependencies": {
+    "@sap/cds": "^9",
+    "axios": "^1",
+    "express": "^4"
+  },
+  "devDependencies": {
+    "@cap-js/cds-typer": "^0",
+    "@cap-js/cds-types": "^0",
+    "@cap-js/sqlite": "^2",
+    "@types/jest": "^29",
+    "@types/node": "^22",
+    "dotenv": "^16",
+    "jest": "^29",
+    "ts-jest": "^29",
+    "ts-node": "^10.9.2",
+    "tsx": "^4",
+    "typescript": "^5"
+  },
+  "scripts": {
+    "start": "cds-serve",
+    "dev": "cds watch",
+    "build": "cds build",
+    "test": "jest",
+    "test:watch": "jest --watch",
+    "deploy:sqlite": "cds deploy --to sqlite"
+  },
+  "cds": {
+    "requires": {
+      "db": {
+        "kind": "sql"
+      },
+      "[production]": {
+        "auth": "xsuaa"
+      }
+    }
+  },
+  "private": true,
+  "sapux": [
+    "app/exposure-positions",
+    "app/portfolios",
+    "app/alert-monitor",
+    "app/alert-rules",
+    "app/dashboard",
+    "app/scenario-simulator",
+    "app/hedge-tracker",
+    "app/refresh-scheduler"
+  ]
+}

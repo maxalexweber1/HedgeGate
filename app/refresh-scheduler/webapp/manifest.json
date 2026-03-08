@@ -1,0 +1,99 @@
+{
+  "_version": "1.59.0",
+  "sap.app": {
+    "id": "refreshscheduler",
+    "type": "application",
+    "title": "Refresh Scheduler",
+    "description": "Configure auto-refresh schedules for portfolios",
+    "dataSources": {
+      "mainService": {
+        "uri": "/treasury/",
+        "type": "OData",
+        "settings": { "odataVersion": "4.0" }
+      }
+    },
+    "crossNavigation": {
+      "inbounds": {
+        "intent1": {
+          "semanticObject": "RefreshSchedules",
+          "action": "manage",
+          "signature": { "parameters": {}, "additionalParameters": "allowed" },
+          "title": "Refresh Scheduler",
+          "icon": "sap-icon://time-entry-request"
+        }
+      }
+    }
+  },
+  "sap.ui5": {
+    "dependencies": {
+      "libs": { "sap.fe.templates": {} }
+    },
+    "models": {
+      "": {
+        "dataSource": "mainService",
+        "preload": true,
+        "settings": {
+          "synchronizationMode": "None",
+          "operationMode": "Server",
+          "autoExpandSelect": true,
+          "earlyRequests": true,
+          "groupProperties": {
+            "default": { "submit": "Auto" }
+          }
+        }
+      }
+    },
+    "routing": {
+      "routes": [
+        {
+          "pattern": ":?query:",
+          "name": "RefreshSchedulesList",
+          "target": "RefreshSchedulesList"
+        },
+        {
+          "pattern": "RefreshSchedules({key}):?query:",
+          "name": "RefreshSchedulesObjectPage",
+          "target": "RefreshSchedulesObjectPage"
+        }
+      ],
+      "targets": {
+        "RefreshSchedulesList": {
+          "type": "Component",
+          "id": "RefreshSchedulesList",
+          "name": "sap.fe.templates.ListReport",
+          "options": {
+            "settings": {
+              "entitySet": "RefreshSchedules",
+              "initialLoad": true,
+              "navigation": {
+                "RefreshSchedules": {
+                  "detail": {
+                    "route": "RefreshSchedulesObjectPage"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "RefreshSchedulesObjectPage": {
+          "type": "Component",
+          "id": "RefreshSchedulesObjectPage",
+          "name": "sap.fe.templates.ObjectPage",
+          "options": {
+            "settings": {
+              "entitySet": "RefreshSchedules"
+            }
+          }
+        }
+      }
+    }
+  },
+  "sap.ui": {
+    "technology": "UI5",
+    "fullWidth": false
+  },
+  "sap.fiori": {
+    "registrationIds": [],
+    "archeType": "transactional"
+  }
+}

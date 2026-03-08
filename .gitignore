@@ -1,0 +1,45 @@
+# CAP HedgeGate
+_out
+*.db
+*.sqlite
+connection.properties
+default-*.json
+.cdsrc-private.json
+gen/
+node_modules/
+target/
+
+# Web IDE, App Studio
+.che/
+.gen/
+
+# MTA
+*_mta_build_tmp
+*.mtar
+mta_archives/
+
+# Environment
+.env
+
+# Other
+.DS_Store
+*.orig
+*.log
+
+*.iml
+*.flattened-pom.xml
+
+# IDEs
+# .vscode
+# .idea
+
+# @cap-js/cds-typer
+@cds-models
+
+CAP_PROJECT_GUIDE.md
+IMPLEMENTATION_PLAN.md
+PYTH_RESEARCH.md
+treasury-oracle-
+DEMO.md
+.claude/
+.vscode/

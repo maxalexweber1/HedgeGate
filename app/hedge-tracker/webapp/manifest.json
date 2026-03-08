@@ -1,0 +1,99 @@
+{
+  "_version": "1.59.0",
+  "sap.app": {
+    "id": "hedgetracker",
+    "type": "application",
+    "title": "Hedge Tracker",
+    "description": "Track hedge positions and IFRS 9 effectiveness",
+    "dataSources": {
+      "mainService": {
+        "uri": "/treasury/",
+        "type": "OData",
+        "settings": { "odataVersion": "4.0" }
+      }
+    },
+    "crossNavigation": {
+      "inbounds": {
+        "intent1": {
+          "semanticObject": "HedgePositions",
+          "action": "manage",
+          "signature": { "parameters": {}, "additionalParameters": "allowed" },
+          "title": "Hedge Tracker",
+          "icon": "sap-icon://insurance-house"
+        }
+      }
+    }
+  },
+  "sap.ui5": {
+    "dependencies": {
+      "libs": { "sap.fe.templates": {} }
+    },
+    "models": {
+      "": {
+        "dataSource": "mainService",
+        "preload": true,
+        "settings": {
+          "synchronizationMode": "None",
+          "operationMode": "Server",
+          "autoExpandSelect": true,
+          "earlyRequests": true,
+          "groupProperties": {
+            "default": { "submit": "Auto" }
+          }
+        }
+      }
+    },
+    "routing": {
+      "routes": [
+        {
+          "pattern": ":?query:",
+          "name": "HedgePositionsList",
+          "target": "HedgePositionsList"
+        },
+        {
+          "pattern": "HedgePositions({key}):?query:",
+          "name": "HedgePositionsObjectPage",
+          "target": "HedgePositionsObjectPage"
+        }
+      ],
+      "targets": {
+        "HedgePositionsList": {
+          "type": "Component",
+          "id": "HedgePositionsList",
+          "name": "sap.fe.templates.ListReport",
+          "options": {
+            "settings": {
+              "entitySet": "HedgePositions",
+              "initialLoad": true,
+              "navigation": {
+                "HedgePositions": {
+                  "detail": {
+                    "route": "HedgePositionsObjectPage"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "HedgePositionsObjectPage": {
+          "type": "Component",
+          "id": "HedgePositionsObjectPage",
+          "name": "sap.fe.templates.ObjectPage",
+          "options": {
+            "settings": {
+              "entitySet": "HedgePositions"
+            }
+          }
+        }
+      }
+    }
+  },
+  "sap.ui": {
+    "technology": "UI5",
+    "fullWidth": false
+  },
+  "sap.fiori": {
+    "registrationIds": [],
+    "archeType": "transactional"
+  }
+}

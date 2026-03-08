@@ -1,0 +1,4 @@
+ID,name,description,isPreset,rateShocksJson,correlationOverride,createdAt,createdBy,modifiedAt,modifiedBy
+aaaa1111-aaaa-1111-aaaa-111111111111,EUR Crisis,EUR depreciates 10% against all major currencies,true,"{""FX.EUR/USD"":-0.10,""FX.EUR/GBP"":-0.10,""FX.AUD/USD"":0.0,""FX.USD/JPY"":0.0,""Crypto.BTC/USD"":0.0,""Crypto.ETH/USD"":0.0}",,2025-05-20T10:00:00Z,seed,2025-05-20T10:00:00Z,seed
+aaaa2222-aaaa-2222-aaaa-222222222222,Rate Shock +5%,All rates increase by 5%,true,"{""FX.EUR/USD"":0.05,""FX.GBP/USD"":0.05,""FX.USD/JPY"":0.05,""FX.AUD/USD"":0.05,""FX.EUR/GBP"":0.05,""Crypto.BTC/USD"":0.05,""Crypto.ETH/USD"":0.05}",,2025-05-20T10:00:00Z,seed,2025-05-20T10:00:00Z,seed
+aaaa3333-aaaa-3333-aaaa-333333333333,Correlation Breakdown,All correlations forced to 1.0 — extreme systemic risk,true,"{}",1.000000,2025-05-20T10:00:00Z,seed,2025-05-20T10:00:00Z,seed

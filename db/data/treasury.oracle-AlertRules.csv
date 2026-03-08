@@ -1,0 +1,4 @@
+ID,name,description,isActive,metric,threshold,direction,ccyPair,action,notifyEmail
+11111111-1111-1111-1111-111111111111,VAR_BREACH_DEFAULT,Create alert when position VaR 95 exceeds default treasury threshold,true,VAR_BREACH,50000,ABOVE,,CREATE_ALERT,risk@hedgegate.local
+22222222-2222-2222-2222-222222222222,PL_PCT_THRESHOLD_DEFAULT,Notify when unrealized P&L percentage moves beyond tolerance,true,PL_PCT_THRESHOLD,5,ABOVE,,NOTIFY,treasury@hedgegate.local
+33333333-3333-3333-3333-333333333333,VOLATILITY_SURGE_FX,Escalate when rolling 30 day volatility spikes for major FX pairs,true,VOLATILITY_SURGE,0.02,ABOVE,FX.EUR/USD,SUGGEST_HEDGE,alerts@hedgegate.local

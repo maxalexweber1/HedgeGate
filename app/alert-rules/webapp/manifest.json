@@ -1,0 +1,99 @@
+{
+  "_version": "1.59.0",
+  "sap.app": {
+    "id": "alertrules",
+    "type": "application",
+    "title": "Alert Rules",
+    "description": "Configure alert thresholds",
+    "dataSources": {
+      "mainService": {
+        "uri": "/treasury/",
+        "type": "OData",
+        "settings": { "odataVersion": "4.0" }
+      }
+    },
+    "crossNavigation": {
+      "inbounds": {
+        "intent1": {
+          "semanticObject": "AlertRules",
+          "action": "manage",
+          "signature": { "parameters": {}, "additionalParameters": "allowed" },
+          "title": "Alert Rules",
+          "icon": "sap-icon://action-settings"
+        }
+      }
+    }
+  },
+  "sap.ui5": {
+    "dependencies": {
+      "libs": { "sap.fe.templates": {} }
+    },
+    "models": {
+      "": {
+        "dataSource": "mainService",
+        "preload": true,
+        "settings": {
+          "synchronizationMode": "None",
+          "operationMode": "Server",
+          "autoExpandSelect": true,
+          "earlyRequests": true,
+          "groupProperties": {
+            "default": { "submit": "Auto" }
+          }
+        }
+      }
+    },
+    "routing": {
+      "routes": [
+        {
+          "pattern": ":?query:",
+          "name": "AlertRulesList",
+          "target": "AlertRulesList"
+        },
+        {
+          "pattern": "AlertRules({key}):?query:",
+          "name": "AlertRulesObjectPage",
+          "target": "AlertRulesObjectPage"
+        }
+      ],
+      "targets": {
+        "AlertRulesList": {
+          "type": "Component",
+          "id": "AlertRulesList",
+          "name": "sap.fe.templates.ListReport",
+          "options": {
+            "settings": {
+              "entitySet": "AlertRules",
+              "initialLoad": true,
+              "navigation": {
+                "AlertRules": {
+                  "detail": {
+                    "route": "AlertRulesObjectPage"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "AlertRulesObjectPage": {
+          "type": "Component",
+          "id": "AlertRulesObjectPage",
+          "name": "sap.fe.templates.ObjectPage",
+          "options": {
+            "settings": {
+              "entitySet": "AlertRules"
+            }
+          }
+        }
+      }
+    }
+  },
+  "sap.ui": {
+    "technology": "UI5",
+    "fullWidth": false
+  },
+  "sap.fiori": {
+    "registrationIds": [],
+    "archeType": "transactional"
+  }
+}

@@ -1,0 +1,99 @@
+{
+  "_version": "1.59.0",
+  "sap.app": {
+    "id": "portfolios",
+    "type": "application",
+    "title": "Portfolios",
+    "description": "Portfolio risk dashboard & VaR",
+    "dataSources": {
+      "mainService": {
+        "uri": "/treasury/",
+        "type": "OData",
+        "settings": { "odataVersion": "4.0" }
+      }
+    },
+    "crossNavigation": {
+      "inbounds": {
+        "intent1": {
+          "semanticObject": "Portfolios",
+          "action": "manage",
+          "signature": { "parameters": {}, "additionalParameters": "allowed" },
+          "title": "Portfolios",
+          "icon": "sap-icon://bar-chart"
+        }
+      }
+    }
+  },
+  "sap.ui5": {
+    "dependencies": {
+      "libs": { "sap.fe.templates": {} }
+    },
+    "models": {
+      "": {
+        "dataSource": "mainService",
+        "preload": true,
+        "settings": {
+          "synchronizationMode": "None",
+          "operationMode": "Server",
+          "autoExpandSelect": true,
+          "earlyRequests": true,
+          "groupProperties": {
+            "default": { "submit": "Auto" }
+          }
+        }
+      }
+    },
+    "routing": {
+      "routes": [
+        {
+          "pattern": ":?query:",
+          "name": "PortfoliosList",
+          "target": "PortfoliosList"
+        },
+        {
+          "pattern": "Portfolios({key}):?query:",
+          "name": "PortfoliosObjectPage",
+          "target": "PortfoliosObjectPage"
+        }
+      ],
+      "targets": {
+        "PortfoliosList": {
+          "type": "Component",
+          "id": "PortfoliosList",
+          "name": "sap.fe.templates.ListReport",
+          "options": {
+            "settings": {
+              "entitySet": "Portfolios",
+              "initialLoad": true,
+              "navigation": {
+                "Portfolios": {
+                  "detail": {
+                    "route": "PortfoliosObjectPage"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "PortfoliosObjectPage": {
+          "type": "Component",
+          "id": "PortfoliosObjectPage",
+          "name": "sap.fe.templates.ObjectPage",
+          "options": {
+            "settings": {
+              "entitySet": "Portfolios"
+            }
+          }
+        }
+      }
+    }
+  },
+  "sap.ui": {
+    "technology": "UI5",
+    "fullWidth": false
+  },
+  "sap.fiori": {
+    "registrationIds": [],
+    "archeType": "transactional"
+  }
+}

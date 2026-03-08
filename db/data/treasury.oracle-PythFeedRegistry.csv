@@ -1,0 +1,10 @@
+ID,pythSymbol,feedId,assetType,baseCcy,quoteCcy,isActive,lastDiscovered,exponent
+feed-eur-usd,FX.EUR/USD,1001,fx,EUR,USD,true,2025-05-01T09:00:00Z,-5
+feed-gbp-usd,FX.GBP/USD,1002,fx,GBP,USD,true,2025-05-01T09:00:00Z,-5
+feed-usd-jpy,FX.USD/JPY,1003,fx,USD,JPY,true,2025-05-01T09:00:00Z,-3
+feed-aud-usd,FX.AUD/USD,1004,fx,AUD,USD,true,2025-05-01T09:00:00Z,-5
+feed-eur-gbp,FX.EUR/GBP,1005,fx,EUR,GBP,true,2025-05-01T09:00:00Z,-5
+feed-usd-chf,FX.USD/CHF,1006,fx,USD,CHF,true,2025-05-01T09:00:00Z,-5
+feed-eur-jpy,FX.EUR/JPY,1007,fx,EUR,JPY,true,2025-05-01T09:00:00Z,-3
+feed-btc-usd,Crypto.BTC/USD,2001,crypto,BTC,USD,true,2025-05-01T09:00:00Z,-8
+feed-eth-usd,Crypto.ETH/USD,2002,crypto,ETH,USD,true,2025-05-01T09:00:00Z,-8

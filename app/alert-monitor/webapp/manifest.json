@@ -1,0 +1,99 @@
+{
+  "_version": "1.59.0",
+  "sap.app": {
+    "id": "alertmonitor",
+    "type": "application",
+    "title": "Position Alerts",
+    "description": "Risk alerts & hedge suggestions",
+    "dataSources": {
+      "mainService": {
+        "uri": "/treasury/",
+        "type": "OData",
+        "settings": { "odataVersion": "4.0" }
+      }
+    },
+    "crossNavigation": {
+      "inbounds": {
+        "intent1": {
+          "semanticObject": "PositionAlerts",
+          "action": "manage",
+          "signature": { "parameters": {}, "additionalParameters": "allowed" },
+          "title": "Position Alerts",
+          "icon": "sap-icon://alert"
+        }
+      }
+    }
+  },
+  "sap.ui5": {
+    "dependencies": {
+      "libs": { "sap.fe.templates": {} }
+    },
+    "models": {
+      "": {
+        "dataSource": "mainService",
+        "preload": true,
+        "settings": {
+          "synchronizationMode": "None",
+          "operationMode": "Server",
+          "autoExpandSelect": true,
+          "earlyRequests": true,
+          "groupProperties": {
+            "default": { "submit": "Auto" }
+          }
+        }
+      }
+    },
+    "routing": {
+      "routes": [
+        {
+          "pattern": ":?query:",
+          "name": "PositionAlertsList",
+          "target": "PositionAlertsList"
+        },
+        {
+          "pattern": "PositionAlerts({key}):?query:",
+          "name": "PositionAlertsObjectPage",
+          "target": "PositionAlertsObjectPage"
+        }
+      ],
+      "targets": {
+        "PositionAlertsList": {
+          "type": "Component",
+          "id": "PositionAlertsList",
+          "name": "sap.fe.templates.ListReport",
+          "options": {
+            "settings": {
+              "entitySet": "PositionAlerts",
+              "initialLoad": true,
+              "navigation": {
+                "PositionAlerts": {
+                  "detail": {
+                    "route": "PositionAlertsObjectPage"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "PositionAlertsObjectPage": {
+          "type": "Component",
+          "id": "PositionAlertsObjectPage",
+          "name": "sap.fe.templates.ObjectPage",
+          "options": {
+            "settings": {
+              "entitySet": "PositionAlerts"
+            }
+          }
+        }
+      }
+    }
+  },
+  "sap.ui": {
+    "technology": "UI5",
+    "fullWidth": false
+  },
+  "sap.fiori": {
+    "registrationIds": [],
+    "archeType": "transactional"
+  }
+}

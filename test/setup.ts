@@ -1,0 +1,6 @@
+process.env.CDS_TYPESCRIPT = 'true'
+process.env.NODE_ENV = process.env.NODE_ENV || 'test'
+process.env.CDS_ENV = process.env.CDS_ENV || 'test'
+process.env.PYTH_MCP_URL = process.env.PYTH_MCP_URL || 'https://mcp.pyth.network/mcp'
+process.env.DEFAULT_VAR_THRESHOLD = process.env.DEFAULT_VAR_THRESHOLD || '50000'
+process.env.DEFAULT_VOL_THRESHOLD = process.env.DEFAULT_VOL_THRESHOLD || '0.02'

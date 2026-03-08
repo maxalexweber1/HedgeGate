@@ -1,0 +1,99 @@
+{
+  "_version": "1.59.0",
+  "sap.app": {
+    "id": "exposurepositions",
+    "type": "application",
+    "title": "Exposure Positions",
+    "description": "FX exposure monitor with oracle data",
+    "dataSources": {
+      "mainService": {
+        "uri": "/treasury/",
+        "type": "OData",
+        "settings": { "odataVersion": "4.0" }
+      }
+    },
+    "crossNavigation": {
+      "inbounds": {
+        "intent1": {
+          "semanticObject": "ExposurePositions",
+          "action": "manage",
+          "signature": { "parameters": {}, "additionalParameters": "allowed" },
+          "title": "Exposure Positions",
+          "icon": "sap-icon://capital-projects"
+        }
+      }
+    }
+  },
+  "sap.ui5": {
+    "dependencies": {
+      "libs": { "sap.fe.templates": {} }
+    },
+    "models": {
+      "": {
+        "dataSource": "mainService",
+        "preload": true,
+        "settings": {
+          "synchronizationMode": "None",
+          "operationMode": "Server",
+          "autoExpandSelect": true,
+          "earlyRequests": true,
+          "groupProperties": {
+            "default": { "submit": "Auto" }
+          }
+        }
+      }
+    },
+    "routing": {
+      "routes": [
+        {
+          "pattern": ":?query:",
+          "name": "ExposurePositionsList",
+          "target": "ExposurePositionsList"
+        },
+        {
+          "pattern": "ExposurePositions({key}):?query:",
+          "name": "ExposurePositionsObjectPage",
+          "target": "ExposurePositionsObjectPage"
+        }
+      ],
+      "targets": {
+        "ExposurePositionsList": {
+          "type": "Component",
+          "id": "ExposurePositionsList",
+          "name": "sap.fe.templates.ListReport",
+          "options": {
+            "settings": {
+              "entitySet": "ExposurePositions",
+              "initialLoad": true,
+              "navigation": {
+                "ExposurePositions": {
+                  "detail": {
+                    "route": "ExposurePositionsObjectPage"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ExposurePositionsObjectPage": {
+          "type": "Component",
+          "id": "ExposurePositionsObjectPage",
+          "name": "sap.fe.templates.ObjectPage",
+          "options": {
+            "settings": {
+              "entitySet": "ExposurePositions"
+            }
+          }
+        }
+      }
+    }
+  },
+  "sap.ui": {
+    "technology": "UI5",
+    "fullWidth": false
+  },
+  "sap.fiori": {
+    "registrationIds": [],
+    "archeType": "transactional"
+  }
+}

@@ -1,0 +1,99 @@
+{
+  "_version": "1.59.0",
+  "sap.app": {
+    "id": "scenariosimulator",
+    "type": "application",
+    "title": "Scenario Simulator",
+    "description": "What-if stress testing for treasury portfolios",
+    "dataSources": {
+      "mainService": {
+        "uri": "/treasury/",
+        "type": "OData",
+        "settings": { "odataVersion": "4.0" }
+      }
+    },
+    "crossNavigation": {
+      "inbounds": {
+        "intent1": {
+          "semanticObject": "ScenarioDefinitions",
+          "action": "manage",
+          "signature": { "parameters": {}, "additionalParameters": "allowed" },
+          "title": "Scenario Simulator",
+          "icon": "sap-icon://simulate"
+        }
+      }
+    }
+  },
+  "sap.ui5": {
+    "dependencies": {
+      "libs": { "sap.fe.templates": {} }
+    },
+    "models": {
+      "": {
+        "dataSource": "mainService",
+        "preload": true,
+        "settings": {
+          "synchronizationMode": "None",
+          "operationMode": "Server",
+          "autoExpandSelect": true,
+          "earlyRequests": true,
+          "groupProperties": {
+            "default": { "submit": "Auto" }
+          }
+        }
+      }
+    },
+    "routing": {
+      "routes": [
+        {
+          "pattern": ":?query:",
+          "name": "ScenarioDefinitionsList",
+          "target": "ScenarioDefinitionsList"
+        },
+        {
+          "pattern": "ScenarioDefinitions({key}):?query:",
+          "name": "ScenarioDefinitionsObjectPage",
+          "target": "ScenarioDefinitionsObjectPage"
+        }
+      ],
+      "targets": {
+        "ScenarioDefinitionsList": {
+          "type": "Component",
+          "id": "ScenarioDefinitionsList",
+          "name": "sap.fe.templates.ListReport",
+          "options": {
+            "settings": {
+              "entitySet": "ScenarioDefinitions",
+              "initialLoad": true,
+              "navigation": {
+                "ScenarioDefinitions": {
+                  "detail": {
+                    "route": "ScenarioDefinitionsObjectPage"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ScenarioDefinitionsObjectPage": {
+          "type": "Component",
+          "id": "ScenarioDefinitionsObjectPage",
+          "name": "sap.fe.templates.ObjectPage",
+          "options": {
+            "settings": {
+              "entitySet": "ScenarioDefinitions"
+            }
+          }
+        }
+      }
+    }
+  },
+  "sap.ui": {
+    "technology": "UI5",
+    "fullWidth": false
+  },
+  "sap.fiori": {
+    "registrationIds": [],
+    "archeType": "transactional"
+  }
+}

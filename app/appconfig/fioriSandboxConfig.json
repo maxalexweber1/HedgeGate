@@ -1,0 +1,202 @@
+{
+  "services": {
+    "LaunchPage": {
+      "adapter": {
+        "config": {
+          "groups": [
+            {
+              "id": "HedgeGate",
+              "title": "HedgeGate — Treasury Risk Management",
+              "isPreset": true,
+              "isVisible": true,
+              "isGroupLocked": true,
+              "tiles": [
+                {
+                  "id": "tile-exposures",
+                  "tileType": "sap.ushell.ui.tile.StaticTile",
+                  "properties": {
+                    "title": "Exposure Positions",
+                    "subtitle": "FX exposure monitor with oracle data",
+                    "icon": "sap-icon://capital-projects",
+                    "targetURL": "#ExposurePositions-manage"
+                  }
+                },
+                {
+                  "id": "tile-portfolios",
+                  "tileType": "sap.ushell.ui.tile.StaticTile",
+                  "properties": {
+                    "title": "Portfolios",
+                    "subtitle": "Portfolio risk dashboard & VaR",
+                    "icon": "sap-icon://bar-chart",
+                    "targetURL": "#Portfolios-manage"
+                  }
+                },
+                {
+                  "id": "tile-alerts",
+                  "tileType": "sap.ushell.ui.tile.StaticTile",
+                  "properties": {
+                    "title": "Position Alerts",
+                    "subtitle": "Risk alerts & hedge suggestions",
+                    "icon": "sap-icon://alert",
+                    "targetURL": "#PositionAlerts-manage"
+                  }
+                },
+                {
+                  "id": "tile-rules",
+                  "tileType": "sap.ushell.ui.tile.StaticTile",
+                  "properties": {
+                    "title": "Alert Rules",
+                    "subtitle": "Configure alert thresholds",
+                    "icon": "sap-icon://action-settings",
+                    "targetURL": "#AlertRules-manage"
+                  }
+                },
+                {
+                  "id": "tile-dashboard",
+                  "tileType": "sap.ushell.ui.tile.StaticTile",
+                  "properties": {
+                    "title": "Treasury Dashboard",
+                    "subtitle": "Charts, KPIs & analytics",
+                    "icon": "sap-icon://business-objects-experience",
+                    "targetURL": "#TreasuryDashboard-display"
+                  }
+                },
+                {
+                  "id": "tile-scenarios",
+                  "tileType": "sap.ushell.ui.tile.StaticTile",
+                  "properties": {
+                    "title": "Scenario Simulator",
+                    "subtitle": "What-if stress testing",
+                    "icon": "sap-icon://simulate",
+                    "targetURL": "#ScenarioDefinitions-manage"
+                  }
+                },
+                {
+                  "id": "tile-hedges",
+                  "tileType": "sap.ushell.ui.tile.StaticTile",
+                  "properties": {
+                    "title": "Hedge Tracker",
+                    "subtitle": "IFRS 9 hedge effectiveness",
+                    "icon": "sap-icon://insurance-house",
+                    "targetURL": "#HedgePositions-manage"
+                  }
+                },
+                {
+                  "id": "tile-scheduler",
+                  "tileType": "sap.ushell.ui.tile.StaticTile",
+                  "properties": {
+                    "title": "Refresh Scheduler",
+                    "subtitle": "Auto-refresh schedules",
+                    "icon": "sap-icon://time-entry-request",
+                    "targetURL": "#RefreshSchedules-manage"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "NavTargetResolution": {
+      "config": {
+        "enableClientSideTargetResolution": true
+      }
+    },
+    "ClientSideTargetResolution": {
+      "adapter": {
+        "config": {
+          "inbounds": {
+            "ExposurePositions-manage": {
+              "semanticObject": "ExposurePositions",
+              "action": "manage",
+              "title": "Exposure Positions",
+              "signature": { "parameters": {}, "additionalParameters": "allowed" },
+              "resolutionResult": {
+                "applicationType": "SAPUI5",
+                "additionalInformation": "SAPUI5.Component=exposurepositions",
+                "url": "/exposure-positions/webapp"
+              }
+            },
+            "Portfolios-manage": {
+              "semanticObject": "Portfolios",
+              "action": "manage",
+              "title": "Portfolios",
+              "signature": { "parameters": {}, "additionalParameters": "allowed" },
+              "resolutionResult": {
+                "applicationType": "SAPUI5",
+                "additionalInformation": "SAPUI5.Component=portfolios",
+                "url": "/portfolios/webapp"
+              }
+            },
+            "PositionAlerts-manage": {
+              "semanticObject": "PositionAlerts",
+              "action": "manage",
+              "title": "Position Alerts",
+              "signature": { "parameters": {}, "additionalParameters": "allowed" },
+              "resolutionResult": {
+                "applicationType": "SAPUI5",
+                "additionalInformation": "SAPUI5.Component=alertmonitor",
+                "url": "/alert-monitor/webapp"
+              }
+            },
+            "AlertRules-manage": {
+              "semanticObject": "AlertRules",
+              "action": "manage",
+              "title": "Alert Rules",
+              "signature": { "parameters": {}, "additionalParameters": "allowed" },
+              "resolutionResult": {
+                "applicationType": "SAPUI5",
+                "additionalInformation": "SAPUI5.Component=alertrules",
+                "url": "/alert-rules/webapp"
+              }
+            },
+            "TreasuryDashboard-display": {
+              "semanticObject": "TreasuryDashboard",
+              "action": "display",
+              "title": "Treasury Dashboard",
+              "signature": { "parameters": {}, "additionalParameters": "allowed" },
+              "resolutionResult": {
+                "applicationType": "SAPUI5",
+                "additionalInformation": "SAPUI5.Component=treasurydashboard",
+                "url": "/dashboard/webapp"
+              }
+            },
+            "ScenarioDefinitions-manage": {
+              "semanticObject": "ScenarioDefinitions",
+              "action": "manage",
+              "title": "Scenario Simulator",
+              "signature": { "parameters": {}, "additionalParameters": "allowed" },
+              "resolutionResult": {
+                "applicationType": "SAPUI5",
+                "additionalInformation": "SAPUI5.Component=scenariosimulator",
+                "url": "/scenario-simulator/webapp"
+              }
+            },
+            "HedgePositions-manage": {
+              "semanticObject": "HedgePositions",
+              "action": "manage",
+              "title": "Hedge Tracker",
+              "signature": { "parameters": {}, "additionalParameters": "allowed" },
+              "resolutionResult": {
+                "applicationType": "SAPUI5",
+                "additionalInformation": "SAPUI5.Component=hedgetracker",
+                "url": "/hedge-tracker/webapp"
+              }
+            },
+            "RefreshSchedules-manage": {
+              "semanticObject": "RefreshSchedules",
+              "action": "manage",
+              "title": "Refresh Scheduler",
+              "signature": { "parameters": {}, "additionalParameters": "allowed" },
+              "resolutionResult": {
+                "applicationType": "SAPUI5",
+                "additionalInformation": "SAPUI5.Component=refreshscheduler",
+                "url": "/refresh-scheduler/webapp"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
