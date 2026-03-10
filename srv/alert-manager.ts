@@ -43,6 +43,7 @@ export interface ExposurePositionLike {
 export interface PositionAlertPayload {
   position_ID: string;
   rule_ID: string;
+  metric: AlertMetric;
   firedAt: string;
   metricValue?: number | null;
   thresholdValue?: number | null;
@@ -189,6 +190,7 @@ export class AlertManager {
       payload: {
         position_ID: position.ID,
         rule_ID: rule.ID,
+        metric: rule.metric,
         firedAt: new Date().toISOString(),
         metricValue,
         thresholdValue: rule.threshold,

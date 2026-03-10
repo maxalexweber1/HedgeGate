@@ -72,27 +72,31 @@ export interface OracleAuditLogEntry {
   rawResponse: string;
 }
 
+export interface AuditContext {
+  positionId?: string | null;
+  service: cds.Service;
+}
+
 export interface PythMarketDataProvider {
   discoverSymbols(
     assetType?: string,
     query?: string,
     limit?: number,
+    audit?: AuditContext,
   ): Promise<PythSymbol[]>;
-  getLatestPrices(symbols: string[]): Promise<Map<string, PythPrice>>;
+  getLatestPrices(symbols: string[], audit?: AuditContext): Promise<Map<string, PythPrice>>;
   getHistoricalPrice(
     symbol: string,
     timestamp: number | Date,
+    audit?: AuditContext,
   ): Promise<PythPrice>;
   getCandlesticks(
     symbol: string,
     resolution: string,
     from: Date,
     to: Date,
+    audit?: AuditContext,
   ): Promise<PythCandle[]>;
-  setAuditContext(
-    positionId?: string | null,
-    service?: cds.Service | null,
-  ): void;
 }
 
 interface McpRequest {
@@ -153,8 +157,6 @@ export class PythClient implements PythMarketDataProvider {
   private readonly retryCount: number;
   private readonly retryDelayMs: number;
   private requestId = 0;
-  private auditPositionId?: string | null;
-  private auditService?: cds.Service | null;
 
   static getInstance(options: PythClientOptions = {}): PythClient {
     if (!PythClient.instance) {
@@ -180,18 +182,11 @@ export class PythClient implements PythMarketDataProvider {
     });
   }
 
-  setAuditContext(
-    positionId?: string | null,
-    service?: cds.Service | null,
-  ): void {
-    this.auditPositionId = positionId ?? null;
-    this.auditService = service ?? null;
-  }
-
   async discoverSymbols(
     assetType?: string,
     query?: string,
     limit = 50,
+    audit?: AuditContext,
   ): Promise<PythSymbol[]> {
     const args: Record<string, unknown> = {
       limit,
@@ -207,12 +202,12 @@ export class PythClient implements PythMarketDataProvider {
       callType: "SYMBOL_DISCOVERY",
       pythSymbol: query ?? null,
       rawResponse: stringifyForAudit(result),
-    });
+    }, audit);
 
     return normalized;
   }
 
-  async getLatestPrices(symbols: string[]): Promise<Map<string, PythPrice>> {
+  async getLatestPrices(symbols: string[], audit?: AuditContext): Promise<Map<string, PythPrice>> {
     if (symbols.length === 0) {
       return new Map();
     }
@@ -251,7 +246,7 @@ export class PythClient implements PythMarketDataProvider {
           publisherCount: price.publisherCount ?? null,
           exponent: price.exponent,
           rawResponse: stringifyForAudit(price.raw ?? result),
-        });
+        }, audit);
       }
     }
 
@@ -261,6 +256,7 @@ export class PythClient implements PythMarketDataProvider {
   async getHistoricalPrice(
     symbol: string,
     timestamp: number | Date,
+    audit?: AuditContext,
   ): Promise<PythPrice> {
     const result = await this.callMcp<unknown>("get_historical_price", {
       symbols: [symbol],
@@ -290,7 +286,7 @@ export class PythClient implements PythMarketDataProvider {
       publisherCount: match.publisherCount ?? null,
       exponent: match.exponent,
       rawResponse: stringifyForAudit(match.raw ?? result),
-    });
+    }, audit);
 
     return match;
   }
@@ -300,6 +296,7 @@ export class PythClient implements PythMarketDataProvider {
     resolution: string,
     from: Date,
     to: Date,
+    audit?: AuditContext,
   ): Promise<PythCandle[]> {
     const result = await this.callMcp<unknown>("get_candlestick_data", {
       symbol,
@@ -314,7 +311,7 @@ export class PythClient implements PythMarketDataProvider {
       callType: "CANDLESTICK_DATA",
       pythSymbol: symbol,
       rawResponse: stringifyForAudit(result),
-    });
+    }, audit);
 
     return candles;
   }
@@ -624,11 +621,9 @@ export class PythClient implements PythMarketDataProvider {
     }
 
     if (isRecord(input)) {
-      const timestamps =
-        extractNumericArray(input.t).map((value) => new Date(value * 1000)) ||
-        extractNumericArray(input.timestamps).map(
-          (value) => new Date(value * 1000),
-        );
+      const tsFromT = extractNumericArray(input.t);
+      const tsRaw = tsFromT.length > 0 ? tsFromT : extractNumericArray(input.timestamps);
+      const timestamps = tsRaw.map((value) => new Date(value * 1000));
       const opens = extractNumericArray(input.o);
       const highs = extractNumericArray(input.h);
       const lows = extractNumericArray(input.l);
@@ -657,15 +652,15 @@ export class PythClient implements PythMarketDataProvider {
     return [];
   }
 
-  private async persistAuditLog(entry: OracleAuditLogEntry): Promise<void> {
-    if (!this.auditService) {
+  private async persistAuditLog(entry: OracleAuditLogEntry, audit?: AuditContext): Promise<void> {
+    if (!audit?.service) {
       return;
     }
 
     try {
-      await this.auditService.run(
+      await audit.service.run(
         cds.ql.INSERT.into("treasury.oracle.OraclePriceLogs").entries({
-          position_ID: this.auditPositionId ?? null,
+          position_ID: audit.positionId ?? null,
           callType: entry.callType,
           pythSymbol: entry.pythSymbol ?? null,
           pythFeedId: entry.pythFeedId ?? null,

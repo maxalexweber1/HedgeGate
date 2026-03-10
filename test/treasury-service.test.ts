@@ -163,7 +163,6 @@ describe("TreasuryService unit-level behavior", () => {
 
   describe("quickQuote", () => {
     it("returns a normalized quote from the Pyth client", async () => {
-      const setAuditContext = jest.fn();
       const getLatestPrices = jest.fn().mockResolvedValue(
         new Map([
           [
@@ -186,7 +185,6 @@ describe("TreasuryService unit-level behavior", () => {
       );
 
       (service as unknown as { pythClient: unknown }).pythClient = {
-        setAuditContext,
         getLatestPrices,
       };
 
@@ -204,8 +202,7 @@ describe("TreasuryService unit-level behavior", () => {
         }
       ).onQuickQuote(req);
 
-      expect(setAuditContext).toHaveBeenCalledWith(null, service);
-      expect(getLatestPrices).toHaveBeenCalledWith(["Forex.EUR/USD"]);
+      expect(getLatestPrices).toHaveBeenCalledWith(["Forex.EUR/USD"], expect.objectContaining({ positionId: null }));
       expect(result).toEqual({
         symbol: "Forex.EUR/USD",
         feedId: 1001,
@@ -258,7 +255,6 @@ describe("TreasuryService unit-level behavior", () => {
 
     it("returns an empty quote and reports an error when no quote is available", async () => {
       (service as unknown as { pythClient: unknown }).pythClient = {
-        setAuditContext: jest.fn(),
         getLatestPrices: jest.fn().mockResolvedValue(new Map()),
       };
 
@@ -327,7 +323,6 @@ describe("TreasuryService unit-level behavior", () => {
       jest.spyOn(TreasuryService.prototype as object, "run" as never);
 
       (service as unknown as { pythClient: unknown }).pythClient = {
-        setAuditContext: jest.fn(),
         discoverSymbols,
       };
 

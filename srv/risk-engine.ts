@@ -389,7 +389,7 @@ export class RiskEngine {
     }
 
     if (position.baseCurrency && position.foreignCcy) {
-      return `Forex.${position.baseCurrency}/${position.foreignCcy}`;
+      return `FX.${position.baseCurrency}/${position.foreignCcy}`;
     }
 
     return undefined;

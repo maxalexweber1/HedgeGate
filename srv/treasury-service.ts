@@ -311,8 +311,8 @@ export class TreasuryService extends cds.ApplicationService {
     }
 
     try {
-      this.pythClient.setAuditContext(position.ID, this);
-      const latestPrices = await this.pythClient.getLatestPrices([pythSymbol]);
+      const audit = { positionId: position.ID, service: this };
+      const latestPrices = await this.pythClient.getLatestPrices([pythSymbol], audit);
       const latestPrice = latestPrices.get(pythSymbol);
 
       if (!latestPrice) {
@@ -403,7 +403,7 @@ export class TreasuryService extends cds.ApplicationService {
           portfolioId: refreshed.portfolio_ID ?? null,
           alertId: null,
           ruleId: alert.rule_ID,
-          metric: "UNKNOWN",
+          metric: alert.metric ?? "UNKNOWN",
           metricValue: alert.metricValue ?? null,
           thresholdValue: alert.thresholdValue ?? null,
           riskLevel: refreshed.riskLevel ?? "LOW",
@@ -414,6 +414,7 @@ export class TreasuryService extends cds.ApplicationService {
         });
 
         if (
+          alert.metric === "VOLATILITY_SURGE" &&
           refreshed.volatility30d !== undefined &&
           refreshed.volatility30d !== null &&
           typeof alert.thresholdValue === "number"
@@ -517,7 +518,6 @@ export class TreasuryService extends cds.ApplicationService {
     }
 
     try {
-      this.pythClient.setAuditContext(position.ID, this);
       const suggestion = await this.riskEngine.suggestHedge(
         position as RiskEngineExposurePositionLike,
         {
@@ -591,12 +591,13 @@ export class TreasuryService extends cds.ApplicationService {
       ? new Date(String(req.data.toDate))
       : new Date();
 
-    this.pythClient.setAuditContext(position.ID, this);
+    const audit = { positionId: position.ID, service: this };
     return this.pythClient.getCandlesticks(
       pythSymbol,
       resolution,
       fromDate,
       toDate,
+      audit,
     );
   }
 
@@ -699,6 +700,7 @@ export class TreasuryService extends cds.ApplicationService {
     );
 
     for (const position of activePositions) {
+      const mtmPosition = refreshedById.get(String(position.ID));
       const refreshedPosition = {
         ID: position.ID,
         portfolio_ID: position.portfolio_ID,
@@ -708,12 +710,12 @@ export class TreasuryService extends cds.ApplicationService {
             asCurrencyCode(position.baseCurrency),
             asCurrencyCode(position.foreignCcy),
           ),
-        currentRate: position.currentRate,
-        currentRateTs: position.currentRateTs,
-        unrealizedPLPct: position.unrealizedPLPct,
-        varAmount95: position.varAmount95,
-        volatility30d: position.volatility30d,
-        riskLevel: position.riskLevel,
+        currentRate: mtmPosition?.currentRate ?? position.currentRate,
+        currentRateTs: mtmPosition?.currentRateTs ?? position.currentRateTs,
+        unrealizedPLPct: mtmPosition?.unrealizedPLPct ?? position.unrealizedPLPct,
+        varAmount95: mtmPosition?.varAmount95 ?? position.varAmount95,
+        volatility30d: mtmPosition?.volatility30d ?? position.volatility30d,
+        riskLevel: mtmPosition?.riskLevel ?? position.riskLevel,
       };
 
       const createdAlerts = await this.alertManager.createAlerts(
@@ -727,7 +729,7 @@ export class TreasuryService extends cds.ApplicationService {
           portfolioId: refreshedPosition.portfolio_ID ?? null,
           alertId: null,
           ruleId: alert.rule_ID,
-          metric: "UNKNOWN",
+          metric: alert.metric ?? "UNKNOWN",
           metricValue: alert.metricValue ?? null,
           thresholdValue: alert.thresholdValue ?? null,
           riskLevel: refreshedPosition.riskLevel ?? "LOW",
@@ -738,6 +740,7 @@ export class TreasuryService extends cds.ApplicationService {
         });
 
         if (
+          alert.metric === "VOLATILITY_SURGE" &&
           refreshedPosition.volatility30d !== undefined &&
           refreshedPosition.volatility30d !== null &&
           typeof alert.thresholdValue === "number"
@@ -871,8 +874,8 @@ export class TreasuryService extends cds.ApplicationService {
     }
 
     try {
-      this.pythClient.setAuditContext(null, this);
-      const latestPrices = await this.pythClient.getLatestPrices([symbol]);
+      const audit = { positionId: null, service: this };
+      const latestPrices = await this.pythClient.getLatestPrices([symbol], audit);
       const price = latestPrices.get(symbol);
 
       if (!price) {
@@ -914,8 +917,8 @@ export class TreasuryService extends cds.ApplicationService {
         ? req.data.assetType.trim()
         : "fx";
 
-    this.pythClient.setAuditContext(null, this);
-    const symbols = await this.pythClient.discoverSymbols(requestedAssetType);
+    const audit = { positionId: null, service: this };
+    const symbols = await this.pythClient.discoverSymbols(requestedAssetType, undefined, undefined, audit);
 
     let count = 0;
 
@@ -994,9 +997,15 @@ export class TreasuryService extends cds.ApplicationService {
       return {} as never;
     }
 
-    const rateShocks: Record<string, number> = scenario.rateShocksJson
-      ? JSON.parse(scenario.rateShocksJson)
-      : {};
+    let rateShocks: Record<string, number> = {};
+    if (scenario.rateShocksJson) {
+      try {
+        rateShocks = JSON.parse(scenario.rateShocksJson);
+      } catch {
+        req.error(400, `Invalid rateShocksJson on scenario ${scenarioId}: not valid JSON`);
+        return {} as never;
+      }
+    }
 
     const positions = await tx.run(
       SELECT.from(ExposurePositions as unknown as string).where({ portfolio_ID: portfolioId }),
@@ -1167,6 +1176,10 @@ export class TreasuryService extends cds.ApplicationService {
       SELECT.one.from(ExposurePositions as unknown as string).where({ ID: hedge.sourcePosition_ID }),
     ) as ExposurePositionRecord | null;
 
+    if (!position) {
+      req.warn(404, `Source exposure position ${hedge.sourcePosition_ID} not found for hedge ${hedgeId}. Effectiveness cannot be reliably computed.`);
+    }
+
     const entryRate = Number(hedge.entryRate ?? 0);
     const currentRate = Number(position?.currentRate ?? entryRate);
     const hedgeNotional = Number(hedge.notionalAmount ?? 0);
@@ -1177,8 +1190,8 @@ export class TreasuryService extends cds.ApplicationService {
     const exposurePLDelta = exposureAmount * (currentRate - bookingRate);
     const effectivenessRatio = exposurePLDelta !== 0
       ? Math.abs(hedgePLDelta / exposurePLDelta)
-      : 1.0;
-    const isHighlyEffective = effectivenessRatio >= 0.80 && effectivenessRatio <= 1.25;
+      : (position ? 1.0 : 0);
+    const isHighlyEffective = position != null && effectivenessRatio >= 0.80 && effectivenessRatio <= 1.25;
 
     await tx.run(
       cds.ql.INSERT.into(HedgeEffectivenessLogs as unknown as string).entries({
@@ -1325,7 +1338,19 @@ export class TreasuryService extends cds.ApplicationService {
         ) as ExposurePositionRecord[];
 
         if (positions.length > 0) {
-          await this.riskEngine.markToMarket(positions as RiskEngineExposurePositionLike[]);
+          const mtmResult = await this.riskEngine.markToMarket(positions as RiskEngineExposurePositionLike[]);
+
+          for (const refreshed of mtmResult.positions) {
+            await tx.run(
+              cds.ql.UPDATE.entity("treasury.oracle.ExposurePositions")
+                .set({
+                  currentRate: refreshed.currentRate ?? null,
+                  unrealizedPL: refreshed.unrealizedPL ?? null,
+                  unrealizedPLPct: refreshed.unrealizedPLPct ?? null,
+                })
+                .where({ ID: refreshed.ID }),
+            );
+          }
         }
 
         const now = new Date().toISOString();

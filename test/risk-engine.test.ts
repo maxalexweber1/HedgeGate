@@ -15,8 +15,6 @@ class MockPythProvider implements PythMarketDataProvider {
   public latestPrices = new Map<string, PythPrice>();
   public candles = new Map<string, PythCandle[]>();
 
-  setAuditContext(): void {}
-
   async discoverSymbols(): Promise<PythSymbol[]> {
     return [];
   }
